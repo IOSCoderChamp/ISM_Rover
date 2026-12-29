@@ -35,13 +35,15 @@ def take_photo():
         picam2.start()
         success = picam2.autofocus_cycle() #Starts Autofocus
         if success:
-            picam2.capture_image(img_gen("Callibrate") + ".jpg")
+            picam2.capture_file(img_gen("Callibrate"))
             photos_taken += 1
         else:
             raise Exception("AutoFocus Cycle did not work")
             picam2.stop()
+        picam2.stop()
         if photos_taken >= 5:
             git_push()
+            photos_taken = 0
         time.sleep(10)
 
 def main():
