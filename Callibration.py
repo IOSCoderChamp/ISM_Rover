@@ -1,9 +1,8 @@
-
+from constants import REPO_PATH
 import time
 from git import Repo
 from picamera2 import Picamera2
 
-REPO_PATH = "/home/pi/FlatSatChallenge"
 FOLDER_PATH = "/CallibrationImages"  
 
 picam2 = Picamera2()
