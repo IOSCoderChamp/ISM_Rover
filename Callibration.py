@@ -25,7 +25,7 @@ def git_push():
         repo.git.add(REPO_PATH + FOLDER_PATH)
         repo.index.commit('New Photo')
         print('made the commit')
-        origin.push().raiseIfError()
+        origin.push()
         print('pushed changes')
     except GitCommandError as e:
         print('Git command failed', e)
