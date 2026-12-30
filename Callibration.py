@@ -1,26 +1,36 @@
-from constants import REPO_PATH
 import time
-from git import Repo
-from picamera2 import Picamera2
+import cv2
+from constants import REPO_PATH
+from git import Repo, GitCommandError
+
 
 FOLDER_PATH = "/CallibrationImages"  
+NUM_PHOTOS = 1
 
-picam2 = Picamera2()
+
+camOne = cv2.VideoCapture(0)
+camOne.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*'MJPG')) #sets filetype
+#sets resolution
+camOne.set(cv2.CAP_PROP_FRAME_WIDTH, 1920)
+camOne.set(cv2.CAP_PROP_FRAME_HEIGHT, 1080)
+
 
 def git_push():
     try:
         repo = Repo(REPO_PATH)
         origin = repo.remote('origin')
         print('added remote')
-        origin.pull()
+        origin.pull('main')
         print('pulled changes')
         repo.git.add(REPO_PATH + FOLDER_PATH)
         repo.index.commit('New Photo')
         print('made the commit')
-        origin.push()
+        origin.push().raiseIfError()
         print('pushed changes')
-    except:
-        print('Couldn\'t upload to git')
+    except GitCommandError as e:
+        print('Git command failed', e)
+    except Exception as e:
+        print('Python error', e)
 
 
 def img_gen(name):
@@ -31,22 +41,22 @@ def img_gen(name):
 
 def take_photo():
     photos_taken = 0
-    while True:
-        picam2.start()
-        success = picam2.autofocus_cycle() #Starts Autofocus
-        if success:
-            picam2.capture_file(img_gen("Callibrate"))
+    while photos_taken < NUM_PHOTOS:
+        ret, frame = camOne.read()
+        if ret:
+            cv2.imwrite(img_gen("Callibrate"), frame)
             photos_taken += 1
         else:
-            raise Exception("AutoFocus Cycle did not work")
-            picam2.stop()
-        picam2.stop()
-        if photos_taken >= 5:
             git_push()
-            photos_taken = 0
+            raise Exception("Photo capture failed")
+            camOne.release()
+        if photos_taken >= NUM_PHOTOS:
+            git_push()
         time.sleep(10)
+    camOne.release()
 
 def main():
+    time.sleep(2)
     take_photo()
 
 
